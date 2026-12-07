@@ -148,6 +148,7 @@
             setTimeout(() => this.copiedToast = false, 3000);
         }
     }" 
+    @open-project-modal.window="openProjectDetail($event.detail)"
     @scroll.window="
         scrolled = (window.pageYOffset > 40);
         let winScroll = window.pageYOffset || document.documentElement.scrollTop;
@@ -278,10 +279,10 @@
                 <!-- Dynamic Role Typing Subtitle -->
                 <div class="text-lg sm:text-2xl font-light text-slate-300 mb-6 min-h-[40px] flex items-center justify-center lg:justify-start">
                     <span>Fokus:</span>&nbsp;
-                    <span class="typing-wrapper text-sky-400 font-bold">Full-Stack Developer & UI/UX Designer</span>
+                    <span data-profile-headline class="typing-wrapper text-sky-400 font-bold">Full-Stack Developer & UI/UX Designer</span>
                 </div>
 
-                <p class="text-slate-400 text-base sm:text-lg mb-8 max-w-2xl mx-auto lg:mx-0 leading-relaxed">
+                <p data-profile-bio class="text-slate-400 text-base sm:text-lg mb-8 max-w-2xl mx-auto lg:mx-0 leading-relaxed">
                     Mahasiswa S1 Informatika <strong class="text-white">Universitas Teknokrat Indonesia</strong>. Berdedikasi merancang antarmuka web modern dengan performa tinggi, animasi halus, dan arsitektur kode terstruktur.
                 </p>
 
@@ -358,27 +359,28 @@
 
         </div>
 
-        <!-- STATS COUNTER STRIP -->
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-16 w-full">
+        <!-- STATS COUNTER STRIP (DINAMIS DARI DATABASE API & GITHUB API) -->
+        <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-14 w-full">
             <div class="grid grid-cols-2 md:grid-cols-4 gap-4 p-6 glass-card rounded-2xl border border-slate-800/80">
                 <div class="text-center p-3 border-r border-slate-800/60 last:border-none">
-                    <p class="text-3xl sm:text-4xl font-extrabold text-blue-400">3+</p>
-                    <p class="text-xs sm:text-sm text-slate-400 mt-1 font-medium">Tahun Studi & Eksplorasi</p>
+                    <p id="stat-projects" class="text-3xl sm:text-4xl font-extrabold text-blue-400">--</p>
+                    <p class="text-xs sm:text-sm text-slate-400 mt-1 font-medium">Proyek Portofolio</p>
                 </div>
                 <div class="text-center p-3 md:border-r border-slate-800/60 last:border-none">
-                    <p class="text-3xl sm:text-4xl font-extrabold text-sky-400">15+</p>
-                    <p class="text-xs sm:text-sm text-slate-400 mt-1 font-medium">Proyek & Desain</p>
+                    <p id="stat-skills" class="text-3xl sm:text-4xl font-extrabold text-sky-400">--</p>
+                    <p class="text-xs sm:text-sm text-slate-400 mt-1 font-medium">Keahlian & Stack</p>
                 </div>
                 <div class="text-center p-3 border-r border-slate-800/60 last:border-none">
-                    <p class="text-3xl sm:text-4xl font-extrabold text-blue-300">4+</p>
-                    <p class="text-xs sm:text-sm text-slate-400 mt-1 font-medium">Sertifikasi & Program</p>
+                    <p id="stat-certificates" class="text-3xl sm:text-4xl font-extrabold text-blue-300">--</p>
+                    <p class="text-xs sm:text-sm text-slate-400 mt-1 font-medium">Sertifikasi & Lisensi</p>
                 </div>
                 <div class="text-center p-3">
-                    <p class="text-3xl sm:text-4xl font-extrabold text-white">100%</p>
-                    <p class="text-xs sm:text-sm text-slate-400 mt-1 font-medium">Komitmen & Ketelitian</p>
+                    <p id="stat-repos" class="text-3xl sm:text-4xl font-extrabold text-white">--</p>
+                    <p class="text-xs sm:text-sm text-slate-400 mt-1 font-medium">GitHub Repos Publik</p>
                 </div>
             </div>
         </div>
+        
     </section>
 
     <!-- ABOUT SECTION -->
@@ -449,102 +451,62 @@
                     </div>
                 </div>
 
-                <!-- Interactive Tech Stack Card with Tabs -->
-                <div class="lg:col-span-5" x-data="{ techTab: 'frontend' }">
+                <!-- Interactive Tech Stack Card with Tabs (Dinamis dari GET /api/skills) -->
+                <div class="lg:col-span-5">
                     <div class="glass-card rounded-2xl p-6 sm:p-8 border border-slate-800 shadow-xl">
                         <h3 class="text-xl font-bold text-white mb-4 flex items-center justify-between">
                             <span>Skills & Teknologi</span>
-                            <span class="text-xs font-normal text-slate-400">Stack Terpilih</span>
+                            <span class="text-[11px] font-mono text-sky-400 bg-sky-500/10 border border-sky-500/20 px-2.5 py-0.5 rounded-full">Live DB API</span>
                         </h3>
 
-                        <!-- Tab Buttons -->
-                        <div class="flex p-1 bg-slate-950/80 rounded-xl mb-6 border border-slate-800">
-                            <button 
-                                @click="techTab = 'frontend'" 
-                                :class="techTab === 'frontend' ? 'bg-blue-600 text-white font-bold shadow-md' : 'text-slate-400 hover:text-white'"
-                                class="flex-1 py-2 text-xs font-semibold rounded-lg transition-all"
-                            >
+                        <!-- Tab Buttons (Vanilla JS) -->
+                        <div id="skills-tabs" class="flex p-1 bg-slate-950/80 rounded-xl mb-6 border border-slate-800">
+                            <button type="button" data-skill-tab="Frontend" class="flex-1 py-2 text-xs font-bold rounded-lg transition-all bg-blue-600 text-white shadow-md">
                                 Frontend
                             </button>
-                            <button 
-                                @click="techTab = 'backend'" 
-                                :class="techTab === 'backend' ? 'bg-blue-600 text-white font-bold shadow-md' : 'text-slate-400 hover:text-white'"
-                                class="flex-1 py-2 text-xs font-semibold rounded-lg transition-all"
-                            >
+                            <button type="button" data-skill-tab="Backend" class="flex-1 py-2 text-xs font-semibold rounded-lg transition-all text-slate-400 hover:text-white">
                                 Backend
                             </button>
-                            <button 
-                                @click="techTab = 'tools'" 
-                                :class="techTab === 'tools' ? 'bg-blue-600 text-white font-bold shadow-md' : 'text-slate-400 hover:text-white'"
-                                class="flex-1 py-2 text-xs font-semibold rounded-lg transition-all"
-                            >
-                                Tools & Design
+                            <button type="button" data-skill-tab="Tools" class="flex-1 py-2 text-xs font-semibold rounded-lg transition-all text-slate-400 hover:text-white">
+                                Tools
+                            </button>
+                            <button type="button" data-skill-tab="all" class="flex-1 py-2 text-xs font-semibold rounded-lg transition-all text-slate-400 hover:text-white">
+                                Semua
                             </button>
                         </div>
 
-                        <!-- Tab Content: Frontend -->
-                        <div x-show="techTab === 'frontend'" class="space-y-3">
-                            <div class="flex items-center justify-between p-3 rounded-xl bg-slate-900 border border-slate-800">
-                                <span class="font-semibold text-white text-sm">Tailwind CSS</span>
-                                <span class="text-xs text-sky-300 font-mono bg-sky-500/10 border border-sky-500/20 px-2.5 py-1 rounded-full">Advanced Styling</span>
+                        <!-- Dynamic Skills Container -->
+                        <div id="skills-container" class="space-y-3 min-h-[220px]">
+                            <!-- Initial Loading Skeleton -->
+                            <div class="animate-pulse flex items-center justify-between p-3 rounded-xl bg-slate-900 border border-slate-800">
+                                <div class="h-4 w-28 bg-slate-800 rounded"></div>
+                                <div class="h-5 w-20 bg-slate-800 rounded-full"></div>
                             </div>
-                            <div class="flex items-center justify-between p-3 rounded-xl bg-slate-900 border border-slate-800">
-                                <span class="font-semibold text-white text-sm">Alpine.js</span>
-                                <span class="text-xs text-blue-300 font-mono bg-blue-500/10 border border-blue-500/20 px-2.5 py-1 rounded-full">Interactive UI</span>
-                            </div>
-                            <div class="flex items-center justify-between p-3 rounded-xl bg-slate-900 border border-slate-800">
-                                <span class="font-semibold text-white text-sm">Laravel Blade Engine</span>
-                                <span class="text-xs text-sky-300 font-mono bg-sky-500/10 border border-sky-500/20 px-2.5 py-1 rounded-full">Templating</span>
-                            </div>
-                            <div class="flex items-center justify-between p-3 rounded-xl bg-slate-900 border border-slate-800">
-                                <span class="font-semibold text-white text-sm">Responsive Web Design</span>
-                                <span class="text-xs text-blue-300 font-mono bg-blue-500/10 border border-blue-500/20 px-2.5 py-1 rounded-full">Mobile-First</span>
-                            </div>
-                        </div>
-
-                        <!-- Tab Content: Backend -->
-                        <div x-show="techTab === 'backend'" x-cloak class="space-y-3">
-                            <div class="flex items-center justify-between p-3 rounded-xl bg-slate-900 border border-slate-800">
-                                <span class="font-semibold text-white text-sm">Laravel Framework</span>
-                                <span class="text-xs text-sky-300 font-mono bg-sky-500/10 border border-sky-500/20 px-2.5 py-1 rounded-full">MVC Architecture</span>
-                            </div>
-                            <div class="flex items-center justify-between p-3 rounded-xl bg-slate-900 border border-slate-800">
-                                <span class="font-semibold text-white text-sm">PHP Modern</span>
-                                <span class="text-xs text-blue-300 font-mono bg-blue-500/10 border border-blue-500/20 px-2.5 py-1 rounded-full">Backend Logic</span>
-                            </div>
-                            <div class="flex items-center justify-between p-3 rounded-xl bg-slate-900 border border-slate-800">
-                                <span class="font-semibold text-white text-sm">MySQL Database</span>
-                                <span class="text-xs text-sky-300 font-mono bg-sky-500/10 border border-sky-500/20 px-2.5 py-1 rounded-full">Relational DB</span>
-                            </div>
-                            <div class="flex items-center justify-between p-3 rounded-xl bg-slate-900 border border-slate-800">
-                                <span class="font-semibold text-white text-sm">RESTful API Design</span>
-                                <span class="text-xs text-blue-300 font-mono bg-blue-500/10 border border-blue-500/20 px-2.5 py-1 rounded-full">Data Integration</span>
-                            </div>
-                        </div>
-
-                        <!-- Tab Content: Tools -->
-                        <div x-show="techTab === 'tools'" x-cloak class="space-y-3">
-                            <div class="flex items-center justify-between p-3 rounded-xl bg-slate-900 border border-slate-800">
-                                <span class="font-semibold text-white text-sm">Figma & Canva</span>
-                                <span class="text-xs text-sky-300 font-mono bg-sky-500/10 border border-sky-500/20 px-2.5 py-1 rounded-full">UI/UX Prototyping</span>
-                            </div>
-                            <div class="flex items-center justify-between p-3 rounded-xl bg-slate-900 border border-slate-800">
-                                <span class="font-semibold text-white text-sm">Git & GitHub</span>
-                                <span class="text-xs text-blue-300 font-mono bg-blue-500/10 border border-blue-500/20 px-2.5 py-1 rounded-full">Version Control</span>
-                            </div>
-                            <div class="flex items-center justify-between p-3 rounded-xl bg-slate-900 border border-slate-800">
-                                <span class="font-semibold text-white text-sm">Google AI Studio</span>
-                                <span class="text-xs text-sky-300 font-mono bg-sky-500/10 border border-sky-500/20 px-2.5 py-1 rounded-full">AI Prompt & APIs</span>
-                            </div>
-                            <div class="flex items-center justify-between p-3 rounded-xl bg-slate-900 border border-slate-800">
-                                <span class="font-semibold text-white text-sm">VS Code & Laragon</span>
-                                <span class="text-xs text-blue-300 font-mono bg-blue-500/10 border border-blue-500/20 px-2.5 py-1 rounded-full">Dev Environment</span>
+                            <div class="animate-pulse flex items-center justify-between p-3 rounded-xl bg-slate-900 border border-slate-800">
+                                <div class="h-4 w-32 bg-slate-800 rounded"></div>
+                                <div class="h-5 w-20 bg-slate-800 rounded-full"></div>
                             </div>
                         </div>
 
                     </div>
                 </div>
 
+            </div>
+
+            <!-- WIDGET STATISTIK PROFIL GITHUB PUBLIK (EKSTERNAL GITHUB REST API) -->
+            <div class="mt-14">
+                <div class="glass-card rounded-2xl p-6 sm:p-8 border border-slate-800 shadow-xl">
+                    <div id="github-widget-container">
+                        <div class="animate-pulse space-y-4">
+                            <div class="h-5 w-48 bg-slate-800 rounded"></div>
+                            <div class="grid grid-cols-3 gap-3">
+                                <div class="h-16 bg-slate-800 rounded-xl"></div>
+                                <div class="h-16 bg-slate-800 rounded-xl"></div>
+                                <div class="h-16 bg-slate-800 rounded-xl"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     </section>
@@ -656,56 +618,17 @@
                 <div class="w-20 h-1 bg-gradient-to-r from-blue-600 to-sky-400 mx-auto mt-4 rounded-full"></div>
             </div>
             
-            <div class="relative border-l-2 border-slate-800 max-w-4xl mx-auto pl-6 sm:pl-10 space-y-12">
-                @forelse($experiences as $index => $exp)
-                <div class="relative scroll-reveal group">
-                    <!-- Timeline Glowing Node -->
-                    <div class="absolute -left-[31px] sm:-left-[47px] mt-1.5 w-5 h-5 rounded-full bg-slate-900 border-4 border-blue-500 group-hover:border-sky-400 transition-all duration-300 shadow-[0_0_15px_rgba(59,130,246,0.6)]"></div>
-                    
-                    <div class="glass-card p-6 sm:p-8 rounded-2xl border border-slate-800 hover:border-blue-500/50 transition-all duration-300 transform group-hover:-translate-y-1">
-                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-                            <span class="inline-flex items-center px-3.5 py-1 rounded-full bg-blue-500/10 border border-blue-500/20 text-sky-300 text-xs font-bold tracking-wide">
-                                📅 {{ \Carbon\Carbon::parse($exp->start_date)->format('Y') }}
-                            </span>
-                            <span class="text-xs text-slate-500 font-medium">Pengalaman Terverifikasi</span>
-                        </div>
-                        <h3 class="text-xl sm:text-2xl font-bold text-white mb-1 group-hover:text-sky-400 transition-colors">
-                            {{ $exp->title }}
-                        </h3>
-                        <h4 class="text-sm sm:text-base text-sky-400 font-semibold mb-4">
-                            🏢 {{ $exp->organization }}
-                        </h4>
-                        <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
-                            {{ $exp->description }}
-                        </p>
+            <div id="experiences-container" class="relative border-l-2 border-slate-800 max-w-4xl mx-auto pl-6 sm:pl-10 space-y-12">
+                <!-- Initial Loading Skeleton (Digantikan oleh Fetch /api/experiences) -->
+                <div class="relative animate-pulse">
+                    <div class="absolute -left-[31px] sm:-left-[47px] mt-1.5 w-5 h-5 rounded-full bg-slate-800 border-4 border-slate-700"></div>
+                    <div class="glass-card p-6 sm:p-8 rounded-2xl border border-slate-800 space-y-3">
+                        <div class="h-5 w-28 bg-slate-800 rounded-full"></div>
+                        <div class="h-6 w-2/3 bg-slate-800 rounded"></div>
+                        <div class="h-4 w-1/3 bg-slate-800 rounded"></div>
+                        <div class="h-4 w-full bg-slate-800 rounded"></div>
                     </div>
                 </div>
-                @empty
-                <!-- Fallback item if database has not run seeder yet -->
-                <div class="relative scroll-reveal group">
-                    <div class="absolute -left-[31px] sm:-left-[47px] mt-1.5 w-5 h-5 rounded-full bg-slate-900 border-4 border-blue-500 shadow-[0_0_15px_rgba(59,130,246,0.6)]"></div>
-                    <div class="glass-card p-6 sm:p-8 rounded-2xl border border-slate-800">
-                        <span class="inline-flex items-center px-3.5 py-1 rounded-full bg-blue-500/10 text-sky-300 text-xs font-bold mb-3">
-                            2023 - Sekarang
-                        </span>
-                        <h3 class="text-xl sm:text-2xl font-bold text-white mb-1">Informatics Engineering</h3>
-                        <h4 class="text-sky-400 font-semibold mb-2">Universitas Teknokrat Indonesia</h4>
-                        <p class="text-slate-300 text-sm sm:text-base">Mempelajari rekayasa perangkat lunak, algoritma struktur data, pemrograman web, dan perancangan antarmuka.</p>
-                    </div>
-                </div>
-                <div class="relative scroll-reveal group">
-                    <div class="absolute -left-[31px] sm:-left-[47px] mt-1.5 w-5 h-5 rounded-full bg-slate-900 border-4 border-blue-500 shadow-[0_0_15px_rgba(59,130,246,0.6)]"></div>
-                    <div class="glass-card p-6 sm:p-8 rounded-2xl border border-slate-800">
-                        <span class="inline-flex items-center px-3.5 py-1 rounded-full bg-blue-500/10 text-sky-300 text-xs font-bold mb-3">
-                            2020 - 2023
-                        </span>
-                        <h3 class="text-xl sm:text-2xl font-bold text-white mb-1">teknik jaringan dan komputer</h3>
-                        <h4 class="text-sky-400 font-semibold mb-2">smkn 7 bandar lampung</h4>
-                        <p class="text-slate-300 text-sm sm:text-base">Mempelajari jaringan dan komputer dasar.</p>
-                    </div>
-                </div>
-                @endforelse
-
             </div>
         </div>
     </section>
@@ -726,100 +649,35 @@
                 <div class="w-20 h-1 bg-gradient-to-r from-blue-600 to-sky-400 mx-auto mt-4 rounded-full"></div>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                
-                <!-- Cert 1 -->
-                <div class="glass-card rounded-2xl p-6 border border-slate-800 flex flex-col justify-between hover:border-blue-500/50 transition-all duration-300 group scroll-reveal">
-                    <div>
-                        <div class="flex items-center justify-between mb-4">
-                            <span class="text-2xl">🏆</span>
-                            <span class="text-[10px] font-bold uppercase tracking-wider bg-blue-500/20 text-sky-300 border border-blue-500/30 px-2.5 py-1 rounded-full">
-                                Challenge Winner
-                            </span>
-                        </div>
-                        <h3 class="text-lg font-bold text-white group-hover:text-sky-400 transition-colors mb-2">
-                            #JuaraVibeCoding
-                        </h3>
-                        <p class="text-xs text-sky-400 font-medium mb-3">Tech Community Challenge (2024)</p>
-                        <p class="text-xs text-slate-400 leading-relaxed">
-                            Penghargaan partisipasi aktif dalam coding challenge membuat aplikasi web canggih dan inovatif.
-                        </p>
+            <div id="certificates-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Initial Loading Skeleton (Digantikan oleh Fetch /api/certificates) -->
+                <div class="glass-card rounded-2xl p-6 border border-slate-800 animate-pulse space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div class="w-8 h-8 rounded-lg bg-slate-800"></div>
+                        <div class="h-5 w-24 rounded-full bg-slate-800"></div>
                     </div>
-                    <div class="mt-6 pt-4 border-t border-slate-800/80 flex items-center justify-between text-xs text-slate-400">
-                        <span>Status: Verified</span>
-                        <span class="text-sky-400 font-semibold">2024</span>
-                    </div>
+                    <div class="h-5 w-3/4 bg-slate-800 rounded"></div>
+                    <div class="h-3 w-1/2 bg-slate-800 rounded"></div>
+                    <div class="h-12 w-full bg-slate-800 rounded"></div>
                 </div>
-
-                <!-- Cert 2 -->
-                <div class="glass-card rounded-2xl p-6 border border-slate-800 flex flex-col justify-between hover:border-sky-400/50 transition-all duration-300 group scroll-reveal" style="animation-delay: 0.1s;">
-                    <div>
-                        <div class="flex items-center justify-between mb-4">
-                            <span class="text-2xl">☁️</span>
-                            <span class="text-[10px] font-bold uppercase tracking-wider bg-sky-500/20 text-sky-300 border border-sky-500/30 px-2.5 py-1 rounded-full">
-                                Verified Certificate
-                            </span>
-                        </div>
-                        <h3 class="text-lg font-bold text-white group-hover:text-sky-400 transition-colors mb-2">
-                            IBM SkillsBuild
-                        </h3>
-                        <p class="text-xs text-sky-400 font-medium mb-3">Dicoding & IBM Platform (2025)</p>
-                        <p class="text-xs text-slate-400 leading-relaxed">
-                            Sertifikasi penyelesaian program Cloud Computing, Artificial Intelligence, dan Cybersecurity fundamental.
-                        </p>
+                <div class="glass-card rounded-2xl p-6 border border-slate-800 animate-pulse space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div class="w-8 h-8 rounded-lg bg-slate-800"></div>
+                        <div class="h-5 w-24 rounded-full bg-slate-800"></div>
                     </div>
-                    <div class="mt-6 pt-4 border-t border-slate-800/80 flex items-center justify-between text-xs text-slate-400">
-                        <span>Penyelenggara: IBM</span>
-                        <span class="text-sky-400 font-semibold">2025</span>
-                    </div>
+                    <div class="h-5 w-3/4 bg-slate-800 rounded"></div>
+                    <div class="h-3 w-1/2 bg-slate-800 rounded"></div>
+                    <div class="h-12 w-full bg-slate-800 rounded"></div>
                 </div>
-
-                <!-- Cert 3 -->
-                <div class="glass-card rounded-2xl p-6 border border-slate-800 flex flex-col justify-between hover:border-blue-500/50 transition-all duration-300 group scroll-reveal" style="animation-delay: 0.2s;">
-                    <div>
-                        <div class="flex items-center justify-between mb-4">
-                            <span class="text-2xl">⚡</span>
-                            <span class="text-[10px] font-bold uppercase tracking-wider bg-blue-500/20 text-sky-300 border border-blue-500/30 px-2.5 py-1 rounded-full">
-                                Active Community
-                            </span>
-                        </div>
-                        <h3 class="text-lg font-bold text-white group-hover:text-sky-400 transition-colors mb-2">
-                            Google Developer Program
-                        </h3>
-                        <p class="text-xs text-sky-400 font-medium mb-3">Google Developers (2024)</p>
-                        <p class="text-xs text-slate-400 leading-relaxed">
-                            Anggota aktif ekosistem Google Developer dalam mengeksplorasi Web Technologies dan Generative AI.
-                        </p>
+                <div class="glass-card rounded-2xl p-6 border border-slate-800 animate-pulse space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div class="w-8 h-8 rounded-lg bg-slate-800"></div>
+                        <div class="h-5 w-24 rounded-full bg-slate-800"></div>
                     </div>
-                    <div class="mt-6 pt-4 border-t border-slate-800/80 flex items-center justify-between text-xs text-slate-400">
-                        <span>Ekosistem: Google</span>
-                        <span class="text-sky-400 font-semibold">2024</span>
-                    </div>
+                    <div class="h-5 w-3/4 bg-slate-800 rounded"></div>
+                    <div class="h-3 w-1/2 bg-slate-800 rounded"></div>
+                    <div class="h-12 w-full bg-slate-800 rounded"></div>
                 </div>
-
-                <!-- Cert 4 -->
-                <div class="glass-card rounded-2xl p-6 border border-slate-800 flex flex-col justify-between hover:border-sky-400/50 transition-all duration-300 group scroll-reveal" style="animation-delay: 0.3s;">
-                    <div>
-                        <div class="flex items-center justify-between mb-4">
-                            <span class="text-2xl">🎓</span>
-                            <span class="text-[10px] font-bold uppercase tracking-wider bg-sky-500/20 text-sky-300 border border-sky-500/30 px-2.5 py-1 rounded-full">
-                                Academic Honors
-                            </span>
-                        </div>
-                        <h3 class="text-lg font-bold text-white group-hover:text-sky-400 transition-colors mb-2">
-                            Informatics Excellence
-                        </h3>
-                        <p class="text-xs text-sky-400 font-medium mb-3">Universitas Teknokrat Indonesia</p>
-                        <p class="text-xs text-slate-400 leading-relaxed">
-                            Eksplorasi akademik berkelanjutan dalam Rekayasa Web, Basis Data Lanjut, dan Pemrograman Terstruktur.
-                        </p>
-                    </div>
-                    <div class="mt-6 pt-4 border-t border-slate-800/80 flex items-center justify-between text-xs text-slate-400">
-                        <span>Kampus: UTI</span>
-                        <span class="text-sky-400 font-semibold">Aktif</span>
-                    </div>
-                </div>
-
             </div>
         </div>
     </section>
@@ -840,123 +698,65 @@
                 <div class="w-20 h-1 bg-gradient-to-r from-blue-600 to-sky-400 mx-auto mt-4 rounded-full"></div>
             </div>
 
-            <!-- Dynamic Category Filter Buttons (Alpine.js) -->
+            <!-- Dynamic Category Filter Buttons (Vanilla JS) -->
             <div class="flex flex-wrap items-center justify-center gap-2.5 mb-14 scroll-reveal">
                 <button 
-                    @click="activeCategory = 'all'" 
-                    :class="activeCategory === 'all' ? 'bg-blue-600 text-white font-bold shadow-lg shadow-blue-500/30' : 'bg-slate-900 text-slate-300 hover:text-white border border-slate-800 hover:border-sky-400/40'"
-                    class="px-5 py-2.5 rounded-full text-xs sm:text-sm transition-all duration-200"
+                    type="button"
+                    data-project-filter="all"
+                    class="px-5 py-2.5 rounded-full text-xs sm:text-sm transition-all duration-200 bg-blue-600 text-white font-bold shadow-lg shadow-blue-500/30"
                 >
                     Semua Proyek
                 </button>
                 <button 
-                    @click="activeCategory = 'web'" 
-                    :class="activeCategory === 'web' ? 'bg-blue-600 text-white font-bold shadow-lg shadow-blue-500/30' : 'bg-slate-900 text-slate-300 hover:text-white border border-slate-800 hover:border-sky-400/40'"
-                    class="px-5 py-2.5 rounded-full text-xs sm:text-sm transition-all duration-200"
+                    type="button"
+                    data-project-filter="web"
+                    class="px-5 py-2.5 rounded-full text-xs sm:text-sm transition-all duration-200 bg-slate-900 text-slate-300 hover:text-white border border-slate-800 hover:border-sky-400/40"
                 >
                     Web Development
                 </button>
                 <button 
-                    @click="activeCategory = 'uiux'" 
-                    :class="activeCategory === 'uiux' ? 'bg-blue-600 text-white font-bold shadow-lg shadow-blue-500/30' : 'bg-slate-900 text-slate-300 hover:text-white border border-slate-800 hover:border-sky-400/40'"
-                    class="px-5 py-2.5 rounded-full text-xs sm:text-sm transition-all duration-200"
+                    type="button"
+                    data-project-filter="uiux"
+                    class="px-5 py-2.5 rounded-full text-xs sm:text-sm transition-all duration-200 bg-slate-900 text-slate-300 hover:text-white border border-slate-800 hover:border-sky-400/40"
                 >
                     UI/UX Design
                 </button>
                 <button 
-                    @click="activeCategory = 'ai'" 
-                    :class="activeCategory === 'ai' ? 'bg-blue-600 text-white font-bold shadow-lg shadow-blue-500/30' : 'bg-slate-900 text-slate-300 hover:text-white border border-slate-800 hover:border-sky-400/40'"
-                    class="px-5 py-2.5 rounded-full text-xs sm:text-sm transition-all duration-200"
+                    type="button"
+                    data-project-filter="ai"
+                    class="px-5 py-2.5 rounded-full text-xs sm:text-sm transition-all duration-200 bg-slate-900 text-slate-300 hover:text-white border border-slate-800 hover:border-sky-400/40"
                 >
                     AI & Sistem Cerdas
                 </button>
             </div>
 
-            <!-- Project Cards Grid -->
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                @forelse($projects as $project)
-                @php
-                    // Deteksi kategori otomatis dari judul/tech_stack
-                    $lowerTitle = strtolower($project->title . ' ' . $project->tech_stack);
-                    $categoryTag = 'web';
-                    if (str_contains($lowerTitle, 'figma') || str_contains($lowerTitle, 'ui/ux') || str_contains($lowerTitle, 'canva')) {
-                        $categoryTag = 'uiux';
-                    } elseif (str_contains($lowerTitle, 'ai') || str_contains($lowerTitle, 'bot') || str_contains($lowerTitle, 'machine')) {
-                        $categoryTag = 'ai';
-                    }
-                @endphp
-                <div 
-                    x-show="activeCategory === 'all' || activeCategory === '{{ $categoryTag }}'"
-                    x-transition:enter="transition ease-out duration-300"
-                    x-transition:enter-start="opacity-0 scale-95"
-                    x-transition:enter-end="opacity-100 scale-100"
-                    class="scroll-reveal group glass-card rounded-2xl overflow-hidden border border-slate-800 hover:border-blue-500/50 transition-all duration-300 flex flex-col justify-between"
-                >
-                    <div>
-                        <!-- Thumbnail Image -->
-                        <div class="aspect-video relative overflow-hidden bg-slate-950">
-                            <img 
-                                src="{{ $project->image_path ?? 'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&q=80&w=800' }}" 
-                                alt="{{ $project->title }}" 
-                                class="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-700 ease-in-out opacity-85 group-hover:opacity-100"
-                            >
-                            <div class="absolute inset-0 bg-gradient-to-t from-dark via-transparent to-transparent opacity-80"></div>
-                            
-                            <!-- Category Badge -->
-                            <div class="absolute top-3 left-3">
-                                <span class="text-[10px] font-bold uppercase tracking-wider bg-dark/80 backdrop-blur-md text-sky-300 border border-sky-400/30 px-3 py-1 rounded-full">
-                                    {{ strtoupper($categoryTag) }}
-                                </span>
-                            </div>
-                        </div>
-
-                        <!-- Card Content -->
-                        <div class="p-6">
-                            <h3 class="text-xl font-bold text-white group-hover:text-sky-400 transition-colors mb-2">
-                                {{ $project->title }}
-                            </h3>
-                            <p class="text-slate-400 text-sm line-clamp-3 mb-4 leading-relaxed">
-                                {{ $project->description }}
-                            </p>
-
-                            <!-- Tech Stack Pills -->
-                            <div class="flex flex-wrap gap-1.5 mb-2">
-                                @php
-                                    $techs = explode(',', $project->tech_stack);
-                                @endphp
-                                @foreach($techs as $tech)
-                                    <span class="text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700 px-2.5 py-1 rounded-md">
-                                        {{ trim($tech) }}
-                                    </span>
-                                @endforeach
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Footer Action -->
-                    <div class="p-6 pt-0">
-                        <button 
-                            @click="openProjectDetail({
-                                title: '{{ addslashes($project->title) }}',
-                                description: '{{ addslashes($project->description) }}',
-                                tech_stack: '{{ addslashes($project->tech_stack) }}',
-                                image: '{{ $project->image_path }}',
-                                category: '{{ strtoupper($categoryTag) }}'
-                            })" 
-                            type="button" 
-                            class="w-full py-2.5 px-4 rounded-xl bg-slate-800/80 hover:bg-blue-600 hover:text-white text-slate-200 text-xs sm:text-sm font-semibold transition-all duration-300 flex items-center justify-center gap-2 border border-slate-700 hover:border-blue-500"
-                        >
-                            <span>Lihat Detail Proyek</span>
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
-                        </button>
+            <!-- Project Cards Grid (Dinamis dari GET /api/projects) -->
+            <div id="projects-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Initial Loading Skeleton -->
+                <div class="glass-card rounded-2xl overflow-hidden border border-slate-800 animate-pulse">
+                    <div class="aspect-video bg-slate-800"></div>
+                    <div class="p-6 space-y-3">
+                        <div class="h-6 w-3/4 bg-slate-800 rounded"></div>
+                        <div class="h-4 w-full bg-slate-800 rounded"></div>
+                        <div class="h-4 w-5/6 bg-slate-800 rounded"></div>
                     </div>
                 </div>
-                @empty
-                <!-- Fallback Projects -->
-                <div class="col-span-full text-center py-12 glass-card rounded-2xl">
-                    <p class="text-slate-400">Proyek sedang dimuat atau diperbarui.</p>
+                <div class="glass-card rounded-2xl overflow-hidden border border-slate-800 animate-pulse">
+                    <div class="aspect-video bg-slate-800"></div>
+                    <div class="p-6 space-y-3">
+                        <div class="h-6 w-3/4 bg-slate-800 rounded"></div>
+                        <div class="h-4 w-full bg-slate-800 rounded"></div>
+                        <div class="h-4 w-5/6 bg-slate-800 rounded"></div>
+                    </div>
                 </div>
-                @endforelse
+                <div class="glass-card rounded-2xl overflow-hidden border border-slate-800 animate-pulse">
+                    <div class="aspect-video bg-slate-800"></div>
+                    <div class="p-6 space-y-3">
+                        <div class="h-6 w-3/4 bg-slate-800 rounded"></div>
+                        <div class="h-4 w-full bg-slate-800 rounded"></div>
+                        <div class="h-4 w-5/6 bg-slate-800 rounded"></div>
+                    </div>
+                </div>
             </div>
         </div>
     </section>
@@ -1011,7 +811,17 @@
                     </div>
                 </div>
 
-                <div class="pt-4 flex justify-end gap-3">
+                <div class="pt-4 flex flex-wrap justify-end gap-3">
+                    <template x-if="activeProject && activeProject.github_url">
+                        <a :href="activeProject.github_url" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 text-sm font-semibold transition-colors">
+                            Source Code (GitHub)
+                        </a>
+                    </template>
+                    <template x-if="activeProject && activeProject.demo_url">
+                        <a :href="activeProject.demo_url" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 rounded-xl bg-sky-600/20 hover:bg-sky-600/30 text-sky-300 border border-sky-500/40 text-sm font-semibold transition-colors">
+                            Live Demo &rarr;
+                        </a>
+                    </template>
                     <button @click="projectModal = false" type="button" class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-semibold transition-colors">
                         Tutup
                     </button>
@@ -1186,65 +996,79 @@
 
                 </div>
 
-                <!-- Contact Form (Right Column) -->
+                <!-- Contact Form (Right Column - Integrasi POST /api/portfolio/messages) -->
                 <div class="lg:col-span-7 glass-card p-8 sm:p-10 rounded-3xl border border-slate-800 shadow-2xl scroll-reveal">
-                    
-                    @if(session('success'))
-                    <div x-data="{ show: true }" x-show="show" x-init="setTimeout(() => show = false, 6000)" class="mb-6 bg-blue-500/15 border border-blue-500/50 text-sky-300 px-4 py-3.5 rounded-xl flex items-center justify-between">
+
+                    <!-- Inline Success Alert (muncul setelah HTTP 201 Created) -->
+                    <div id="contact-success-alert" class="hidden mb-6 bg-emerald-500/15 border border-emerald-500/50 text-emerald-300 px-4 py-3.5 rounded-xl flex items-center justify-between">
                         <div class="flex items-center text-sm font-semibold">
-                            <svg class="w-5 h-5 mr-3 flex-shrink-0 text-sky-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg>
-                            <span>{{ session('success') }}</span>
+                            <svg class="w-5 h-5 mr-3 flex-shrink-0 text-emerald-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg>
+                            <span id="contact-success-text">Pesan Anda berhasil dikirim!</span>
                         </div>
-                        <button @click="show = false" class="text-sky-400 hover:text-white">
+                        <button type="button" onclick="document.getElementById('contact-success-alert').classList.add('hidden')" class="text-emerald-400 hover:text-white">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                         </button>
                     </div>
-                    @endif
 
-                    <form action="{{ route('contact.store') }}" method="POST" class="space-y-6">
-                        @csrf
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                    <form id="contact-form" novalidate class="space-y-5">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
                             <div>
-                                <label for="name" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Nama Lengkap</label>
+                                <label for="sender_name" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Nama Lengkap <span class="text-rose-400">*</span></label>
                                 <input 
                                     type="text" 
-                                    name="name" 
-                                    id="name" 
-                                    required 
+                                    name="sender_name" 
+                                    id="sender_name" 
                                     class="w-full bg-slate-900/90 border border-slate-700 rounded-xl px-4 py-3 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all text-sm" 
                                     placeholder="Contoh: Revaliano Daffa"
                                 >
+                                <p id="error-sender_name" class="hidden text-xs text-rose-400 mt-1.5 font-medium"></p>
                             </div>
                             <div>
-                                <label for="email" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Alamat Email</label>
+                                <label for="sender_email" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Alamat Email <span class="text-rose-400">*</span></label>
                                 <input 
                                     type="email" 
-                                    name="email" 
-                                    id="email" 
-                                    required 
+                                    name="sender_email" 
+                                    id="sender_email" 
                                     class="w-full bg-slate-900/90 border border-slate-700 rounded-xl px-4 py-3 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all text-sm" 
                                     placeholder="daffa@example.com"
                                 >
+                                <p id="error-sender_email" class="hidden text-xs text-rose-400 mt-1.5 font-medium"></p>
                             </div>
                         </div>
                         <div>
-                            <label for="content" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Pesan atau Diskusi Proyek</label>
+                            <label for="subject" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Subjek Pesan <span class="text-slate-500 normal-case font-normal">(Opsional)</span></label>
+                            <input 
+                                type="text" 
+                                name="subject" 
+                                id="subject" 
+                                class="w-full bg-slate-900/90 border border-slate-700 rounded-xl px-4 py-3 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all text-sm" 
+                                placeholder="Misal: Tawaran Kolaborasi Proyek Web / Magang"
+                            >
+                            <p id="error-subject" class="hidden text-xs text-rose-400 mt-1.5 font-medium"></p>
+                        </div>
+                        <div>
+                            <label for="body" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Pesan atau Diskusi Proyek <span class="text-rose-400">*</span></label>
                             <textarea 
-                                name="content" 
-                                id="content" 
+                                name="body" 
+                                id="body" 
                                 rows="5" 
-                                required 
                                 class="w-full bg-slate-900/90 border border-slate-700 rounded-xl px-4 py-3 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all text-sm resize-none" 
-                                placeholder="Tuliskan pesan Anda secara lengkap di sini..."
+                                placeholder="Tuliskan pesan Anda minimal 10 karakter..."
                             ></textarea>
+                            <p id="error-body" class="hidden text-xs text-rose-400 mt-1.5 font-medium"></p>
                         </div>
                         <div class="text-right">
                             <button 
+                                id="contact-submit-btn"
                                 type="submit" 
-                                class="w-full sm:w-auto bg-blue-600 hover:bg-blue-500 text-white font-extrabold py-3.5 px-10 rounded-xl shadow-[0_0_20px_rgba(37,99,235,0.4)] hover:shadow-[0_0_30px_rgba(56,189,248,0.6)] transition-all transform hover:-translate-y-0.5 flex items-center justify-center"
+                                class="w-full sm:w-auto bg-blue-600 hover:bg-blue-500 text-white font-extrabold py-3.5 px-10 rounded-xl shadow-[0_0_20px_rgba(37,99,235,0.4)] hover:shadow-[0_0_30px_rgba(56,189,248,0.6)] transition-all transform hover:-translate-y-0.5 inline-flex items-center justify-center"
                             >
-                                <span>Kirim Pesan Sekarang</span>
-                                <svg class="w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path></svg>
+                                <svg id="contact-btn-spinner" class="hidden animate-spin -ml-1 mr-2.5 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                </svg>
+                                <span id="contact-btn-text">Kirim Pesan Sekarang</span>
+                                <svg id="contact-btn-icon" class="w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path></svg>
                             </button>
                         </div>
                     </form>
@@ -1341,6 +1165,9 @@
         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 10l7-7m0 0l7 7m-7-7v18"></path></svg>
     </button>
 
+    <!-- GLOBAL DYNAMIC TOAST NOTIFICATION CONTAINER (INT-1) -->
+    <div id="toast-container" class="fixed top-20 right-4 sm:right-6 z-[70] flex flex-col gap-3 pointer-events-none"></div>
+
     <!-- Scroll Reveal JavaScript Trigger -->
     <script>
         document.addEventListener('DOMContentLoaded', () => {
@@ -1362,5 +1189,8 @@
             revealOnScroll(); // Trigger initial on load
         });
     </script>
+
+    <!-- Vanilla Asynchronous Fetch API Integration (Latihan 6 / INT-1) -->
+    <script defer src="{{ asset('js/portfolio-api.js') }}"></script>
 </body>
 </html>

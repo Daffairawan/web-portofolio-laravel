@@ -33,8 +33,8 @@ class MessageController extends BaseApiController
     }
 
     /**
-     * GET /api/portfolio/messages
-     * Mengambil daftar pesan masuk dari portofolio (opsional untuk monitoring)
+     * GET /api/portfolio/messages (Terproteksi Sanctum)
+     * Mengambil daftar pesan masuk dari portofolio
      */
     public function index()
     {
@@ -46,5 +46,39 @@ class MessageController extends BaseApiController
             200,
             ['total' => $messages->count()]
         );
+    }
+
+    /**
+     * PATCH /api/portfolio/messages/{id}/read (Terproteksi Sanctum)
+     * Menandai pesan masuk sebagai sudah dibaca.
+     */
+    public function markAsRead($id)
+    {
+        $message = Message::find($id);
+
+        if (!$message) {
+            return $this->sendError('Pesan tidak ditemukan.', 404);
+        }
+
+        $message->update(['is_read' => true]);
+
+        return $this->sendResponse($message, 'Pesan telah ditandai sudah dibaca.');
+    }
+
+    /**
+     * DELETE /api/portfolio/messages/{id} (Terproteksi Sanctum)
+     * Menghapus pesan masuk dari database.
+     */
+    public function destroy($id)
+    {
+        $message = Message::find($id);
+
+        if (!$message) {
+            return $this->sendError('Pesan tidak ditemukan.', 404);
+        }
+
+        $message->delete();
+
+        return $this->sendResponse(null, 'Pesan berhasil dihapus.');
     }
 }

@@ -16,6 +16,11 @@ use App\Http\Controllers\PortfolioController;
 Route::get('/', [PortfolioController::class, 'index'])->name('home');
 Route::post('/contact', [PortfolioController::class, 'storeMessage'])->name('contact.store');
 
+// Halaman Admin Panel & Login (Latihan 7 - INT-2)
+Route::redirect('/admin', '/admin/dashboard');
+Route::view('/admin/login', 'admin.login')->name('login');
+Route::view('/admin/dashboard', 'admin.dashboard')->name('admin.dashboard');
+
 // Route Khusus Verifikasi Lingkungan Backend & Koneksi Basis Data MySQL (Latihan 4A & 4B)
 Route::get('/cek-koneksi', function () {
     try {

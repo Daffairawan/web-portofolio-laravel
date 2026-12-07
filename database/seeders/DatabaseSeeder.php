@@ -15,6 +15,7 @@ class DatabaseSeeder extends Seeder
     public function run()
     {
         $this->call([
+            AdminUserSeeder::class,
             ProfileSeeder::class,
             SkillSeeder::class,
             ProjectSeeder::class,      // Otomatis mengisi pivot project_skill
